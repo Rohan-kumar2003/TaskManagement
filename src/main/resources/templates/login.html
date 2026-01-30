@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Task Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .login-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .tagline {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        .login-right {
+            padding: 60px 40px;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .demo-credentials {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .demo-credentials h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .credential-item {
+            padding: 8px 0;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                grid-template-columns: 1fr;
+            }
+            .login-left {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-left">
+            <div class="logo">📋 TaskMaster</div>
+            <p class="tagline">Streamline your workflow with efficient task management</p>
+        </div>
+
+        <div class="login-right">
+            <h2>Welcome Back!</h2>
+            <p class="subtitle">Sign in to continue</p>
+
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="Enter your username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">Sign In</button>
+            </form>
+
+           
+        </div>
+    </div>
+	<script>
+	    const API_BASE = 'http://localhost:9090/api';
+
+	    const loginForm = document.getElementById('loginForm');
+	    const loginBtn = document.getElementById('loginBtn');
+	    const errorMessage = document.getElementById('errorMessage');
+	    const successMessage = document.getElementById('successMessage');
+
+	    function showError(message) {
+	        errorMessage.textContent = message;
+	        errorMessage.style.display = 'block';
+	        successMessage.style.display = 'none';
+	    }
+
+	    function showSuccess(message) {
+	        successMessage.textContent = message;
+	        successMessage.style.display = 'block';
+	        errorMessage.style.display = 'none';
+	    }
+
+	    function hideMessages() {
+	        errorMessage.style.display = 'none';
+	        successMessage.style.display = 'none';
+	    }
+
+	    loginForm.addEventListener('submit', async (e) => {
+	        e.preventDefault();
+	        hideMessages();
+
+	        const username = document.getElementById('username').value.trim();
+	        const password = document.getElementById('password').value.trim();
+
+	        if (!username || !password) {
+	            showError('Please enter both username and password');
+	            return;
+	        }
+
+	        loginBtn.disabled = true;
+	        loginBtn.textContent = 'Signing in...';
+
+	        try {
+	            console.log('Attempting login with:', { username });
+
+	            const response = await fetch(`${API_BASE}/auth/login`, {
+	                method: 'POST',
+	                headers: {
+	                    'Content-Type': 'application/json',
+	                },
+	                body: JSON.stringify({ username, password })
+	            });
+
+	            console.log('Response status:', response.status);
+	            const data = await response.json();
+	            console.log('Response data:', data);
+
+	            if (response.ok) {
+	                showSuccess('Login successful! Redirecting...');
+	                
+	                // Store user data as object (for compatibility with dashboard)
+	                const userData = {
+	                    userId: data.userId,
+	                    username: data.username,
+	                    name: data.fullName,
+	                    role: data.role,
+	                    email: data.email,
+	                    department: data.department
+	                };
+	                
+	                localStorage.setItem('user', JSON.stringify(userData));
+	                localStorage.setItem('token', 'logged-in');
+	                
+	                // Also store individual items for easy access
+	                localStorage.setItem('userId', data.userId);
+	                localStorage.setItem('username', data.username);
+	                localStorage.setItem('fullName', data.fullName);
+	                localStorage.setItem('role', data.role);
+	                localStorage.setItem('email', data.email);
+	                localStorage.setItem('department', data.department);
+
+	                // Redirect based on role
+					// Redirect based on role
+					setTimeout(() => {
+					    if (data.role === 'OWNER' || data.role === 'MANAGER' || data.role === 'ADMIN') {
+					        window.location.href = '/admin-dashboard';
+					    } else if (data.role === 'WORKER') {
+					        window.location.href = '/worker-dashboard';
+					    } else {
+					        showError('Unknown role: ' + data.role);
+					    }
+					}, 1000);
+
+	            } else {
+	                showError(data.message || 'Invalid username or password');
+	            }
+	        } catch (error) {
+	            console.error('Login error:', error);
+	            showError('Connection error. Please check if the server is running.');
+	        } finally {
+	            loginBtn.disabled = false;
+	            loginBtn.textContent = 'Sign In';
+	        }
+	    });
+
+	    // Auto-fill for testing (remove in production)
+	    document.addEventListener('DOMContentLoaded', () => {
+	        console.log('Login page loaded');
+	        console.log('API Base URL:', API_BASE);
+	    });
+	</script>
+
+
+</body>
+</html>
